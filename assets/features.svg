@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-label="KRiKBUZZ LIVE Core Features">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#09101D"/>
+    </linearGradient>
+    <linearGradient id="outerBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="100%" stop-color="#0B1324"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    <style>
+      .card-a { animation: lift 5s ease-in-out infinite; }
+      .card-b { animation: lift 5s ease-in-out 0.8s infinite; }
+      .card-c { animation: lift 5s ease-in-out 1.6s infinite; }
+      @keyframes lift {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card-a, .card-b, .card-c { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect x="6" y="6" width="1188" height="398" rx="24" fill="url(#outerBg)" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Row 1 -->
+  <!-- Card 1 -->
+  <g class="card-a" filter="url(#cardShadow)" transform="translate(38, 36)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#063B28" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#19D879" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#19D879" fill-opacity="0.18"/>
+    <circle cx="34" cy="34" r="5" fill="#19D879"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Real Cricket Data</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">SportScore primary + CricketData.org</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">fallback with single-flight dedup,</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">SQLite cache &amp; Retry-After cooldown.</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#19D879"/>
+  </g>
+
+  <!-- Card 2 -->
+  <g class="card-b" filter="url(#cardShadow)" transform="translate(422, 36)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#0C3554" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#38BDF8" fill-opacity="0.18"/>
+    <path d="M27 34 L34 26 L34 32 L41 32 L34 42 L34 36 Z" fill="#38BDF8"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">WebSocket + Replay</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Sequenced /ws delivery stream with</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">subscribe-before-replay catch-up and</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">seq dedup (50 clients &lt; 1s in test).</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#38BDF8"/>
+  </g>
+
+  <!-- Card 3 -->
+  <g class="card-c" filter="url(#cardShadow)" transform="translate(806, 36)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#4A3808" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#FACC15" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#FACC15" fill-opacity="0.18"/>
+    <rect x="27" y="27" width="14" height="14" rx="3" fill="none" stroke="#FACC15" stroke-width="2"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Full Scorecards</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Multi-innings batting (R/B/4s/6s/SR)</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">and bowling (O/M/R/W/Wd/NB/Econ)</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">tables with extras &amp; honest empty states.</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#FACC15"/>
+  </g>
+
+  <!-- Row 2 -->
+  <!-- Card 4 -->
+  <g class="card-c" filter="url(#cardShadow)" transform="translate(38, 218)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#4A3808" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#FACC15" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#FACC15" fill-opacity="0.18"/>
+    <polygon points="34,25 37,31 44,32 39,37 40,43 34,40 28,43 29,37 24,32 31,31" fill="#FACC15"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Predictions &amp; Podium</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Locked next-over buckets (0-5, 6-10,</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">11+) scoring 10 exact / 3 adjacent pts,</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">winner picks &amp; 3D podium leaderboard.</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#FACC15"/>
+  </g>
+
+  <!-- Card 5 -->
+  <g class="card-a" filter="url(#cardShadow)" transform="translate(422, 218)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#063B28" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#19D879" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#19D879" fill-opacity="0.18"/>
+    <rect x="26" y="28" width="16" height="11" rx="3" fill="none" stroke="#19D879" stroke-width="2"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Moderated Fan Chat</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Realtime per-match fan chat with</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">rate limit (5 msgs / 10s → HTTP 429)</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">and rule + AI moderation (HTTP 422).</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#19D879"/>
+  </g>
+
+  <!-- Card 6 -->
+  <g class="card-b" filter="url(#cardShadow)" transform="translate(806, 218)">
+    <polygon points="8,14 352,14 360,22 360,158 352,166 8,166 0,158 0,22" fill="#0C3554" opacity="0.7"/>
+    <rect x="0" y="0" width="356" height="156" rx="18" fill="url(#cardBg)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.4"/>
+    <circle cx="34" cy="34" r="14" fill="#38BDF8" fill-opacity="0.18"/>
+    <circle cx="34" cy="34" r="6" fill="none" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="34" cy="34" r="2" fill="#38BDF8"/>
+    <text x="60" y="39" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Grounded AI Centre</text>
+    <text x="24" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#CBD5E1">Non-blocking ball commentary &amp; Q&amp;A</text>
+    <text x="24" y="96" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">backed strictly by stored SQLite data</text>
+    <text x="24" y="116" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">plus lazy-loaded 3D AI Orb &amp; fallback.</text>
+    <rect x="24" y="128" width="110" height="4" rx="2" fill="#38BDF8"/>
+  </g>
+</svg>
