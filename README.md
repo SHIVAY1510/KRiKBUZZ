@@ -36,12 +36,21 @@ No fabricated mockups are included. Capture and place real screenshots inside [`
 
 | View | Planned File | Description |
 | --- | --- | --- |
-| Homepage (Desktop) | `docs/screenshots/01-homepage-desktop.png` | 3D stadium hero, `LIVE DEMO` card, Live/Upcoming/Recent tabs |
-| Live Test Scorecard | `docs/screenshots/02-live-test-scorecard.png` | Full real batting & bowling tables (`/match/ss-england-vs-south-africa`) |
-| Demo Match Centre | `docs/screenshots/03-demo-match-centre.png` | WebSocket scoreboard, commentary feed, run progression chart |
-| Predictions & Leaderboard | `docs/screenshots/04-predictions-leaderboard.png` | 3D over predictions & Gold/Silver/Bronze podium leaderboard |
-| AI Match Centre | `docs/screenshots/05-ai-match-centre.png` | `Ask the Match` chat with lazy-loaded 3D AI Orb |
-| Mobile (`375×812`) | `docs/screenshots/06-mobile-view.png` | Responsive mobile layout |
+| Home | `docs/screenshots/01-homepage-desktop.png` | 3D stadium hero, `LIVE DEMO` card, Live/Upcoming/Recent tabs |
+| Live Match | `docs/screenshots/02-live-match-centre.png` | WebSocket scoreboard, commentary feed, run progression chart |
+| Scorecard | `docs/screenshots/03-live-test-scorecard.png` | Full real batting & bowling tables (`/match/ss-england-vs-south-africa`) |
+| AI Match Centre | `docs/screenshots/04-ai-match-centre.png` | `Ask the Match` chat with lazy-loaded 3D AI Orb |
+| Predictions | `docs/screenshots/05-predictions.png` | Over-run (`0-5`, `6-10`, `11+`) & match winner prediction cards |
+| Leaderboard | `docs/screenshots/06-leaderboard.png` | 3D Gold/Silver/Bronze podium & full standings table |
+
+<!-- Uncomment once real PNG screenshots are captured and committed to docs/screenshots/:
+![Home](docs/screenshots/01-homepage-desktop.png)
+![Live Match](docs/screenshots/02-live-match-centre.png)
+![Scorecard](docs/screenshots/03-live-test-scorecard.png)
+![AI Match Centre](docs/screenshots/04-ai-match-centre.png)
+![Predictions](docs/screenshots/05-predictions.png)
+![Leaderboard](docs/screenshots/06-leaderboard.png)
+-->
 
 ---
 
@@ -187,33 +196,33 @@ flowchart LR
 
 Verified directly against decorators in [`backend/main.py`](./backend/main.py).
 
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | Health check → `{ "status": "ok" }` |
-| `POST` | `/api/auth/signup` | Public | Register `fan` account (`201` / `409` duplicate) |
-| `POST` | `/api/auth/login` | Public | Authenticate user (`200` / `401` invalid) |
-| `GET` | `/api/auth/me` | Bearer | Current authenticated user profile |
-| `GET` | `/api/matches` | Public | Internal live matches (incl. `demo`) |
-| `GET` | `/api/matches/live` | Public | Real live matches (alias of `/api/real-matches/live`) |
-| `GET` | `/api/matches/upcoming` | Public | Real upcoming fixtures |
-| `GET` | `/api/matches/recent` | Public | Real completed results |
-| `GET` | `/api/matches/refresh` | Public | Cooldown-protected manual provider refresh |
-| `GET` | `/api/matches/{match_id}` | Public | Match summary/state (`demo` or real) |
-| `GET` | `/api/matches/{match_id}/scorecard` | Public | Normalized multi-innings scorecard & status |
-| `GET` | `/api/matches/{match_id}/balls?since=<seq>` | Public | Stored deliveries with `seq > since` |
-| `WS` | `/ws?matchId=<id>&since=<seq>` | Public | Live ball stream with missed-ball replay |
-| `POST` | `/api/matches/{match_id}/predictions` | Bearer | Next-over bucket (`0-5`, `6-10`, `11+`) |
-| `GET` | `/api/matches/{match_id}/predictions` | Bearer | Current user's predictions for a match |
-| `POST` | `/api/matches/{match_id}/predict-winner` | Bearer | Predict winner for a real live/upcoming match |
-| `GET` | `/api/predictions/me` | Bearer | All user over & winner predictions |
-| `GET` | `/api/leaderboard` | Public | Global pending-aware rankings |
-| `GET` | `/api/matches/{match_id}/leaderboard` | Public | Match-specific prediction rankings |
-| `GET` | `/api/matches/{match_id}/chat` | Public | Recent 50 chat messages |
-| `POST` | `/api/matches/{match_id}/chat` | Bearer | Post chat (`422` moderation, `429` rate limit) |
-| `POST` | `/api/matches/{match_id}/ask` | Public | Grounded Q&A → `{ "answer": "..." }` |
-| `POST` | `/api/matches/{match_id}/simulate` | **Admin** | Force one delivery (`401` unauth, `403` fan) |
-| `GET` | `/api/live-scores` | Public | Unified live/upcoming/recent payload |
-| `GET` | `/api/real-matches/{live,upcoming,recent,refresh}` | Public | Real-match routes (mirrored under `/api/matches/*`) |
+| Method | Endpoint | Auth | Provider / Source | Description |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/health` | Public | Internal | Health check → `{ "status": "ok" }` |
+| `POST` | `/api/auth/signup` | Public | SQLite | Register `fan` account (`201` / `409` duplicate) |
+| `POST` | `/api/auth/login` | Public | SQLite | Authenticate user (`200` / `401` invalid) |
+| `GET` | `/api/auth/me` | Bearer | SQLite | Current authenticated user profile |
+| `GET` | `/api/matches` | Public | Internal / SQLite | Internal live matches (incl. `demo`) |
+| `GET` | `/api/matches/live` | Public | SportScore (primary) / CricketData.org | Real live matches |
+| `GET` | `/api/matches/upcoming` | Public | SportScore (primary) / CricketData.org | Real upcoming fixtures |
+| `GET` | `/api/matches/recent` | Public | SportScore (primary) / CricketData.org | Real completed results |
+| `GET` | `/api/matches/refresh` | Public | SportScore (primary) / CricketData.org | Cooldown-protected manual provider refresh |
+| `GET` | `/api/matches/{match_id}` | Public | Internal (`demo`) / SportScore / CricketData.org | Match summary/state |
+| `GET` | `/api/matches/{match_id}/scorecard` | Public | Internal (`demo`) / SportScore / CricketData.org | Normalized multi-innings scorecard & status |
+| `GET` | `/api/matches/{match_id}/balls?since=<seq>` | Public | SQLite (`demo`) | Stored deliveries with `seq > since` |
+| `WS` | `/ws?matchId=<id>&since=<seq>` | Public | Internal WS Hub + SQLite | Live ball stream with missed-ball replay |
+| `POST` | `/api/matches/{match_id}/predictions` | Bearer | SQLite (`demo`) | Next-over bucket (`0-5`, `6-10`, `11+`) |
+| `GET` | `/api/matches/{match_id}/predictions` | Bearer | SQLite | Current user's predictions for a match |
+| `POST` | `/api/matches/{match_id}/predict-winner` | Bearer | SQLite + Real Match Cache | Predict winner for a real live/upcoming match |
+| `GET` | `/api/predictions/me` | Bearer | SQLite | All user over & winner predictions |
+| `GET` | `/api/leaderboard` | Public | SQLite | Global pending-aware rankings |
+| `GET` | `/api/matches/{match_id}/leaderboard` | Public | SQLite | Match-specific prediction rankings |
+| `GET` | `/api/matches/{match_id}/chat` | Public | SQLite | Recent 50 chat messages |
+| `POST` | `/api/matches/{match_id}/chat` | Bearer | SQLite + Groq (optional) | Post chat (`422` moderation, `429` rate limit) |
+| `POST` | `/api/matches/{match_id}/ask` | Public | SQLite + Groq (optional) | Grounded Q&A → `{ "answer": "..." }` |
+| `POST` | `/api/matches/{match_id}/simulate` | **Admin** | Internal Simulator | Force one delivery (`401` unauth, `403` fan) |
+| `GET` | `/api/live-scores` | Public | SportScore / CricketData.org | Unified live/upcoming/recent payload |
+| `GET` | `/api/real-matches/{live,upcoming,recent,refresh}` | Public | SportScore / CricketData.org | Real-match routes (mirrored under `/api/matches/*`) |
 
 ### Example Requests & Responses
 
@@ -413,9 +422,10 @@ npm run build
 
 ---
 
-## Scalability Notes (100,000 Concurrent Fans)
+## Scalability Notes (Tested vs. Target Capacity)
 
-*(Not load-tested at 100k scale — tested locally at 50 simultaneous WebSocket clients.)*
+- **Tested capacity:** **50 simultaneous WebSocket clients** receiving live ball events in **`< 1.0s`** with missed-ball reconnect replay (`tests/test_websocket_load.py`).
+- **Scaling target (not yet load-tested):** **100,000 concurrent fans**.
 1. **What breaks first:** SQLite single-writer contention and the single-process in-memory WebSocket hub.
 2. **Recommended production path:** Pooled **PostgreSQL** for deliveries/predictions/leaderboards, **Redis Pub/Sub** across horizontally scaled FastAPI workers, and Redis/CDN caching for read-heavy scorecards and match lists.
 
