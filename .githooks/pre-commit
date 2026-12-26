@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "Running Gitleaks secret scan..."
+  gitleaks protect --staged --config .gitleaks.toml --redact
+else
+  echo "Gitleaks not installed; running built-in staged secret pattern check..."
+  if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$'; then
+    echo "ERROR: Attempted to commit a private .env file! Aborting commit."
+    exit 1
+  fi
+  if git diff --cached | grep -E 'gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|sk-or-v1-[A-Za-z0-9]{20,}|BEGIN (RSA|EC|PRIVATE) KEY'; then
+    echo "ERROR: Potential secret detected in staged diff! Aborting commit."
+    exit 1
+  fi
+fi

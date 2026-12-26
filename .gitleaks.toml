@@ -1,0 +1,29 @@
+title = "Krikbuzz Live Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "krikbuzz-cricapi-uuid-key"
+description = "CricketData.org API key pattern"
+regex = '''(?i)(cricapi_key|cricket_api_key)\s*[=:]\s*['"]?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}['"]?'''
+tags = ["api-key", "cricket"]
+
+[[rules]]
+id = "krikbuzz-groq-key"
+description = "Groq API key"
+regex = '''gsk_[A-Za-z0-9]{20,}'''
+tags = ["api-key", "groq"]
+
+[[rules]]
+id = "krikbuzz-hardcoded-jwt-secret"
+description = "Hardcoded JWT secret key assignment"
+regex = '''(?i)(secret_key|jwt_secret)\s*=\s*['"][^'"]{12,}['"]'''
+tags = ["jwt", "secret"]
+
+[[allowlist]]
+description = "Allow placeholder example files"
+paths = [
+  '''\.env\.example$''',
+  '''\.gitleaks\.toml$''',
+]
