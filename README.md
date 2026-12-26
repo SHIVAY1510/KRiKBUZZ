@@ -275,12 +275,14 @@ npm run build
 | Report | Contents |
 | --- | --- |
 | [PROJECT_AUDIT.md](./PROJECT_AUDIT.md) | Full architecture & contract inspection |
+| [UI_UX_IMPROVEMENTS.md](./UI_UX_IMPROVEMENTS.md) | Typography, provider labels, charts & mobile (`375px`) UX fixes |
 | [BUG_REPORT.md](./BUG_REPORT.md) | Prioritized defects identified during audit |
 | [FIXES_COMPLETED.md](./FIXES_COMPLETED.md) | Summary of implemented backend & frontend repairs |
 | [SCORECARD_FIX_REPORT.md](./SCORECARD_FIX_REPORT.md) | Scorecard pipeline, normalization & demo multi-innings fix |
 | [CRICKET_API_OPTIMIZATION_REPORT.md](./CRICKET_API_OPTIMIZATION_REPORT.md) | Single-flight dedup, `Retry-After` & caching report |
+| [PERFORMANCE_REPORT.md](./PERFORMANCE_REPORT.md) | Bundle sizes, API caching, WS latency & 100k scaling notes |
 | [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) | Secret isolation, auth & HTTP header checks |
-| [TEST_REPORT.md](./TEST_REPORT.md) | Automated pytest & build verification results |
+| [TEST_REPORT.md](./TEST_REPORT.md) | Automated pytest (`24/24`) & live production audit results |
 | [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Render / Railway + Vercel deployment checklist |
 
 ---
@@ -288,13 +290,13 @@ npm run build
 ## Live Deployment
 
 - **Live Web App (Railway):** [https://frontend-production-cfeb7cca.up.railway.app/](https://frontend-production-cfeb7cca.up.railway.app/)
-- **Backend & Frontend:** Deployed separately from this monorepo (`backend/` + `frontend/`).
-- **Recent Production Fixes:** Accurate live match classification when scores exist, clean inning label formatting, `0`-hit short-circuit for upcoming match scorecards, deduplicated rate-limit notices, honest AI grounding badge (`Basic Match Data Only` vs `Grounded in Official Scorecard`), and mobile (`375px`) overflow fixes.
+- **Deployment Setup:** Deployed from this monorepo (`backend/` + `frontend/`).
+- **Latest Verified Audit (`2026-12-26`):** `0` console errors, `0 / 50` failed requests, `0` mobile (`375×812`) horizontal overflow, dynamic provider labels (`Powered by SportScore` / `CricketData.org`), live SportScore Test scorecards, clean inning label formatting, chart label clearance, deduplicated rate-limit notices, and honest AI grounding badges.
 
 ---
 
 ## Known Provider Limitations
 
-- **SportScore API** (~10,000 requests/day) supplies real live scores, innings totals, results, and schedules, but does not include player-by-player batting/bowling tables where `lineups` is unavailable. Attribution is displayed in the UI (`Powered by SportScore`).
-- **CricketData.org** (optional fallback) enforces **100 hits/day** on its free tier (`match_scorecard` consumes **10 hits per call**). Krikbuzz Live mitigates this with persistent SQLite caching, per-match request deduplication, cooldown persistence, and short-circuits for upcoming and SportScore summary-only matches.
+- **SportScore API** (~10,000 requests/day) supplies real live scores, innings totals, results, schedules, and **full live batting/bowling scorecards** (`match.scorecard.innings[]`) for major/international matches (e.g., *South Africa vs England Test*). Smaller/domestic leagues may only publish team totals without player-level figures — Krikbuzz Live reports that honestly without fabricating stats. Attribution is displayed in the UI (`Powered by SportScore`).
+- **CricketData.org** (optional fallback) enforces **100 hits/day** on its free tier (`match_scorecard` consumes **10 hits per call**). Krikbuzz Live mitigates this with persistent SQLite caching, per-match request deduplication, cooldown persistence, and an upcoming-match short-circuit.
 - Live ball-by-ball commentary is not provided by free-tier external cricket APIs; the real Match Centre states this honestly instead of fabricating commentary.
