@@ -57,6 +57,14 @@ Real `1280×800` captures from the live deployment (`https://frontend-production
 | --- | --- |
 | ![Predictions](docs/screenshots/05-predictions.png) | ![Leaderboard](docs/screenshots/06-leaderboard.png) |
 
+| Series | Teams |
+| --- | --- |
+| ![Series](docs/screenshots/09-series.png) | ![Teams](docs/screenshots/10-teams.png) |
+
+| Mobile Home (`375×812`) | Mobile Live Match (`375×812`) |
+| --- | --- |
+| ![Mobile Home](docs/screenshots/07-mobile-home.png) | ![Mobile Live Match](docs/screenshots/08-mobile-live-match.png) |
+
 <p align="center"><img src="assets/divider.svg" alt="" width="100%" /></p>
 
 ## Tech Stack
