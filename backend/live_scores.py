@@ -233,7 +233,9 @@ async def _get_json_with_retry(
                 if resp.status_code >= 500 and attempt < max_retries:
                     await asyncio.sleep(0.5 * (2 ** attempt))
                     continue
-                resp.raise_for_status()
+                if not resp.is_success:
+                    # httpx's own error message includes the URL, which carries the API key
+                    raise RuntimeError(f"CricketData request failed: HTTP {resp.status_code}")
                 return resp.status_code, resp.json(), None
         except (httpx.TimeoutException, httpx.ConnectError) as exc:
             last_exc = exc
