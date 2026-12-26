@@ -285,9 +285,9 @@ export default function Match() {
         ))}
       </div>
 
-      {/* Scorecard Status / Cooldown Banner (never hides cached batting/bowling stats) */}
+      {/* Scorecard Status / Cooldown Banner (shown once; suppressed when Scorecard tab empty state already displays it) */}
       {(scStatus !== 'available' || scorecard?.is_stale) &&
-        (tab === 'summary' || tab === 'scorecard' || tab === 'stats') && (
+        (tab === 'summary' || tab === 'stats' || (tab === 'scorecard' && Boolean(currentInn))) && (
           <div
             role="status"
             className={`glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs border ${
@@ -635,8 +635,14 @@ export default function Match() {
             <Bot className="h-5 w-5 text-[#38BDF8]" aria-hidden="true" />
             AI Match Centre
           </h2>
-          <span className="rounded-full bg-[#19D879]/15 border border-[#19D879]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#19D879]">
-            Grounded in Official Scorecard
+          <span
+            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              scStatus === 'available'
+                ? 'bg-[#19D879]/15 border-[#19D879]/35 text-[#19D879]'
+                : 'bg-amber-500/15 border-amber-500/35 text-amber-200'
+            }`}
+          >
+            {scStatus === 'available' ? 'Grounded in Official Scorecard' : 'Basic Match Data Only'}
           </span>
         </div>
 

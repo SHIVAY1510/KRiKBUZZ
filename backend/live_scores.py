@@ -136,15 +136,37 @@ def _format_ist(dt: Optional[datetime], fallback_date: str = "") -> str:
     return dt.astimezone(_IST).strftime("%d %b %Y, %I:%M %p IST")
 
 
+def _format_inning_label(raw: str, idx: int) -> str:
+    text = str(raw or f"Innings {idx + 1}").strip()
+    if "," in text and "Inning" in text:
+        # e.g. "Real Challengers Bengaluru,Jharkhand Vanguard Inning 1" -> keep clean suffix
+        parts = text.split("Inning", 1)
+        teams_part = parts[0].strip().strip(",")
+        inn_suffix = f"Inning{parts[1]}"
+        team_list = [t.strip() for t in teams_part.split(",") if t.strip()]
+        if team_list:
+            text = f"{team_list[-1]} {inn_suffix}"
+    # Title-case all-lowercase team names (e.g. "uzbekistan Inning 1")
+    words = text.split(" ")
+    if words and words[0].islower():
+        text = " ".join(w.capitalize() if w.islower() else w for w in words)
+    return text
+
+
 def _classify_match(item: dict, now_utc: datetime) -> str:
     status_text = (item.get("status") or "").lower()
     match_started = bool(item.get("matchStarted"))
     match_ended = bool(item.get("matchEnded"))
     dt_gmt = _parse_gmt_datetime(item.get("dateTimeGMT"))
+    has_scores = bool(item.get("score") or [])
 
     completed_markers = ("won by", "match tied", "no result", "match drawn", "abandoned", "result")
     if match_ended or any(m in status_text for m in completed_markers):
         return "recent"
+
+    # Trust actual recorded scores over stale provider matchStarted=false flag
+    if has_scores:
+        return "live"
 
     if not match_started:
         return "upcoming"
@@ -153,7 +175,7 @@ def _classify_match(item: dict, now_utc: datetime) -> str:
         return "upcoming"
 
     # Guard against stale "Match starts at <past date>" entries with no score
-    if status_text.startswith("match starts at") and not (item.get("score") or []):
+    if status_text.startswith("match starts at") and not has_scores:
         if dt_gmt and (now_utc - dt_gmt) > timedelta(days=2):
             return "recent"
 
@@ -170,7 +192,7 @@ def _normalize_cricapi_match(item: dict, now_utc: datetime) -> dict:
     for idx, s in enumerate(raw_scores):
         if not isinstance(s, dict):
             continue
-        inning = str(s.get("inning") or f"Innings {idx + 1}").strip()
+        inning = _format_inning_label(s.get("inning"), idx)
         r = int(s.get("r") or 0)
         w = int(s.get("w") or 0)
         o = s.get("o")

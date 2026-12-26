@@ -215,10 +215,10 @@ export default function DemoMatchCentre({ user }) {
   }
 
   return (
-    <div className="bg-[#050811]">
+    <div className="bg-[#050811] overflow-x-hidden">
       <LiveTicker match={match} latestBall={balls[balls.length - 1]} />
 
-      <main className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 space-y-5">
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 space-y-5 min-w-0">
         <Scoreboard
           match={match}
           balls={balls}
