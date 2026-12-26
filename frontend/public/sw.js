@@ -26,7 +26,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && (url.pathname.startsWith('/api/matches') || url.origin === self.location.origin)) {
+        if (response.ok && (url.pathname.startsWith('/api/matches') ||
+            (url.origin === self.location.origin && !url.pathname.startsWith('/api/')))) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
