@@ -43,25 +43,19 @@
 
 ## Screenshots
 
-No fabricated screenshots are included. Add real captures into [`docs/screenshots/`](./docs/screenshots/README.md) (or `assets/`):
+Real `1280×800` captures from the live deployment (`https://frontend-production-cfeb7cca.up.railway.app/`):
 
-| View | Planned Path | What to Capture |
-| --- | --- | --- |
-| Home | `docs/screenshots/01-homepage-desktop.png` | 3D stadium hero, `LIVE DEMO` card, Live/Upcoming/Recent tabs |
-| Live Match | `docs/screenshots/02-live-match-centre.png` | WebSocket scoreboard, commentary feed, run progression chart |
-| Scorecard | `docs/screenshots/03-live-test-scorecard.png` | Full real batting & bowling tables (`/match/ss-england-vs-south-africa`) |
-| AI Match Centre | `docs/screenshots/04-ai-match-centre.png` | `Ask the Match` with lazy-loaded 3D AI Orb |
-| Predictions | `docs/screenshots/05-predictions.png` | Over-run (`0-5`, `6-10`, `11+`) & winner prediction cards |
-| Leaderboard | `docs/screenshots/06-leaderboard.png` | 3D Gold/Silver/Bronze podium & standings table |
+| Home | Live Match |
+| --- | --- |
+| ![Home](docs/screenshots/01-homepage-desktop.png) | ![Live Match](docs/screenshots/02-live-match-centre.png) |
 
-<!-- Uncomment after adding real screenshots:
-![Home](docs/screenshots/01-homepage-desktop.png)
-![Live Match](docs/screenshots/02-live-match-centre.png)
-![Scorecard](docs/screenshots/03-live-test-scorecard.png)
-![AI Match Centre](docs/screenshots/04-ai-match-centre.png)
-![Predictions](docs/screenshots/05-predictions.png)
-![Leaderboard](docs/screenshots/06-leaderboard.png)
--->
+| Scorecard | AI Match Centre |
+| --- | --- |
+| ![Scorecard](docs/screenshots/03-live-test-scorecard.png) | ![AI Match Centre](docs/screenshots/04-ai-match-centre.png) |
+
+| Predictions | Leaderboard |
+| --- | --- |
+| ![Predictions](docs/screenshots/05-predictions.png) | ![Leaderboard](docs/screenshots/06-leaderboard.png) |
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%" /></p>
 
@@ -167,6 +161,11 @@ Copy-Item frontend\.env.example frontend\.env.local
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
+```
+
+Replace `SECRET_KEY` in `backend/.env` with your own generated value:
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 ### 2. Backend (DB auto-initializes on startup)

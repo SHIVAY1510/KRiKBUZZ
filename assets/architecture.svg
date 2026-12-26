@@ -1,56 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="KRiKBUZZ LIVE Layered 3D Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="KRiKBUZZ LIVE True Isometric 3D Layered Architecture">
   <defs>
     <linearGradient id="archBg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#050811"/>
-      <stop offset="100%" stop-color="#0A1426"/>
+      <stop offset="100%" stop-color="#091326"/>
     </linearGradient>
-    <filter id="layerShadow" x="-10%" y="-15%" width="120%" height="140%">
-      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000000" flood-opacity="0.55"/>
+    <!-- Top face gradients -->
+    <linearGradient id="topBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#133A59"/>
+      <stop offset="100%" stop-color="#0B2235"/>
+    </linearGradient>
+    <linearGradient id="topGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#114836"/>
+      <stop offset="100%" stop-color="#0A291F"/>
+    </linearGradient>
+    <linearGradient id="topGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4A380C"/>
+      <stop offset="100%" stop-color="#291E06"/>
+    </linearGradient>
+    <filter id="slabShadow" x="-10%" y="-15%" width="125%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="12" flood-color="#000000" flood-opacity="0.6"/>
     </filter>
     <style>
-      .flow-dot { animation: flowPulse 2.4s ease-in-out infinite; }
-      @keyframes flowPulse {
-        0%, 100% { opacity: 0.45; }
+      .flow-line { stroke-dasharray: 8 8; animation: dash 2.2s linear infinite; }
+      .flow-node { animation: pulseNode 2s ease-in-out infinite; }
+      @keyframes dash {
+        to { stroke-dashoffset: -32; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { opacity: 0.55; }
         50% { opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .flow-dot { animation: none; }
+        .flow-line, .flow-node { animation: none; }
       }
     </style>
   </defs>
 
-  <rect x="6" y="6" width="1188" height="458" rx="24" fill="url(#archBg)" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="48" y="48" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Layered System Architecture</text>
-  <text x="48" y="70" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">Actual runtime flow across frontend, FastAPI WebSocket backend, SQLite WAL storage, and external APIs</text>
+  <!-- Outer card -->
+  <rect x="6" y="6" width="1188" height="528" rx="24" fill="url(#archBg)" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="52" y="48" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#F8FAFC">Layered 3D System Architecture</text>
+  <text x="52" y="70" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#94A3B8">Actual runtime flow across client, FastAPI WebSocket backend, SQLite WAL storage, and external providers</text>
 
-  <!-- Vertical connector beams -->
-  <g class="flow-dot" stroke-dasharray="5 5" stroke-width="2">
-    <line x1="270" y1="175" x2="270" y2="215" stroke="#19D879"/>
-    <line x1="600" y1="175" x2="600" y2="215" stroke="#38BDF8"/>
-    <line x1="930" y1="175" x2="930" y2="215" stroke="#FACC15"/>
-    <line x1="270" y1="305" x2="270" y2="345" stroke="#19D879"/>
-    <line x1="600" y1="305" x2="600" y2="345" stroke="#38BDF8"/>
-    <line x1="930" y1="305" x2="930" y2="345" stroke="#FACC15"/>
+  <!-- LAYER 3 (BOTTOM): Storage & External Providers -->
+  <g filter="url(#slabShadow)">
+    <!-- Soft floor shadow -->
+    <ellipse cx="600" cy="492" rx="455" ry="20" fill="#000000" opacity="0.45"/>
+    <!-- Left side face -->
+    <polygon points="88,432 600,486 600,508 88,454" fill="#1C1504" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Right side face -->
+    <polygon points="600,486 1112,432 1112,454 600,508" fill="#140F02" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Top isometric face -->
+    <polygon points="600,378 1112,432 600,486 88,432" fill="url(#topGold)" stroke="#FACC15" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="600" y="424" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#FACC15">LAYER 3 · STORAGE &amp; EXTERNAL PROVIDERS</text>
+    <text x="600" y="446" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">SQLite WAL (Users, Balls, Predictions, Chat, CachedScorecard)</text>
+    <text x="600" y="465" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#E2E8F0">SportScore (Primary)  ·  CricketData.org (Fallback)  ·  Groq AI (Optional)</text>
   </g>
 
-  <!-- Layer 1: Client (Top 3D Plane) -->
-  <g filter="url(#layerShadow)" transform="translate(48, 96)">
-    <polygon points="16,0 1088,0 1104,16 1104,76 1088,84 16,84 0,76 0,16" fill="#0B2235" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.5"/>
-    <text x="28" y="34" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2" fill="#38BDF8">LAYER 1 · CLIENT (REACT 18 + VITE 6)</text>
-    <text x="28" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">Tailwind CSS 4  ·  Three.js / R3F 3D Scenes (Lazy + WebGLGuard)  ·  Framer Motion  ·  Recharts  ·  dedupGet()  ·  PWA</text>
+  <!-- Animated connectors Layer 2 <-> Layer 3 -->
+  <g stroke-width="2.2">
+    <line class="flow-line" x1="340" y1="330" x2="340" y2="404" stroke="#19D879"/>
+    <line class="flow-line" x1="600" y1="358" x2="600" y2="404" stroke="#38BDF8"/>
+    <line class="flow-line" x1="860" y1="330" x2="860" y2="404" stroke="#FACC15"/>
+    <circle class="flow-node" cx="340" cy="404" r="4.5" fill="#19D879"/>
+    <circle class="flow-node" cx="600" cy="404" r="4.5" fill="#38BDF8"/>
+    <circle class="flow-node" cx="860" cy="404" r="4.5" fill="#FACC15"/>
   </g>
 
-  <!-- Layer 2: Backend & Realtime (Middle 3D Plane) -->
-  <g filter="url(#layerShadow)" transform="translate(48, 224)">
-    <polygon points="16,0 1088,0 1104,16 1104,76 1088,84 16,84 0,76 0,16" fill="#0A291F" stroke="#19D879" stroke-opacity="0.55" stroke-width="1.5"/>
-    <text x="28" y="34" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2" fill="#19D879">LAYER 2 · FASTAPI BACKEND &amp; REALTIME HUB</text>
-    <text x="28" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">REST API + JWT/Argon2 RBAC  ·  /ws asyncio.Queue Hub (replay + seq dedup)  ·  Demo Simulator (~2.5s)  ·  Centralized API Manager</text>
+  <!-- LAYER 2 (MIDDLE): FastAPI Backend & Realtime Hub -->
+  <g filter="url(#slabShadow)">
+    <!-- Left side face -->
+    <polygon points="88,298 600,352 600,374 88,320" fill="#062017" stroke="#19D879" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Right side face -->
+    <polygon points="600,352 1112,298 1112,320 600,374" fill="#041610" stroke="#19D879" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Top isometric face -->
+    <polygon points="600,244 1112,298 600,352 88,298" fill="url(#topGreen)" stroke="#19D879" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="600" y="290" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#19D879">LAYER 2 · FASTAPI BACKEND &amp; REALTIME HUB</text>
+    <text x="600" y="312" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">REST API + JWT/Argon2 RBAC  ·  /ws asyncio.Queue Hub (replay + seq dedup)</text>
+    <text x="600" y="331" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#E2E8F0">Demo Simulator (~2.5s)  ·  Centralized API Manager (dedup + cooldown)</text>
   </g>
 
-  <!-- Layer 3: Storage & External Providers (Bottom 3D Plane) -->
-  <g filter="url(#layerShadow)" transform="translate(48, 352)">
-    <polygon points="16,0 1088,0 1104,16 1104,76 1088,84 16,84 0,76 0,16" fill="#2A2007" stroke="#FACC15" stroke-opacity="0.55" stroke-width="1.5"/>
-    <text x="28" y="34" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.2" fill="#FACC15">LAYER 3 · STORAGE &amp; EXTERNAL PROVIDERS</text>
-    <text x="28" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">SQLite WAL (Users, Balls, Predictions, Chat, CachedScorecard)  ·  SportScore (Primary)  ·  CricketData.org (Fallback)  ·  Groq AI (Optional)</text>
+  <!-- Animated connectors Layer 1 <-> Layer 2 -->
+  <g stroke-width="2.2">
+    <line class="flow-line" x1="340" y1="196" x2="340" y2="270" stroke="#38BDF8"/>
+    <line class="flow-line" x1="600" y1="224" x2="600" y2="270" stroke="#19D879"/>
+    <line class="flow-line" x1="860" y1="196" x2="860" y2="270" stroke="#38BDF8"/>
+    <circle class="flow-node" cx="340" cy="270" r="4.5" fill="#38BDF8"/>
+    <circle class="flow-node" cx="600" cy="270" r="4.5" fill="#19D879"/>
+    <circle class="flow-node" cx="860" cy="270" r="4.5" fill="#38BDF8"/>
+  </g>
+
+  <!-- LAYER 1 (TOP): Client -->
+  <g filter="url(#slabShadow)">
+    <!-- Left side face -->
+    <polygon points="88,164 600,218 600,240 88,186" fill="#071826" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Right side face -->
+    <polygon points="600,218 1112,164 1112,186 600,240" fill="#04101A" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
+    <!-- Top isometric face -->
+    <polygon points="600,110 1112,164 600,218 88,164" fill="url(#topBlue)" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.4"/>
+    <text x="600" y="156" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#38BDF8">LAYER 1 · CLIENT (REACT 18 + VITE 6)</text>
+    <text x="600" y="178" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">Tailwind CSS 4  ·  Three.js / R3F 3D Scenes (Lazy + WebGLGuard)</text>
+    <text x="600" y="197" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#E2E8F0">Framer Motion  ·  Recharts  ·  dedupGet()  ·  PWA</text>
   </g>
 </svg>
