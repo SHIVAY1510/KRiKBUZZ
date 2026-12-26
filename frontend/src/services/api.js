@@ -1,7 +1,10 @@
 import axios from 'axios';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-export const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
+// Production builds are served by the backend itself, so they default to the page's origin.
+const DEFAULT_API_URL = import.meta.env.PROD ? window.location.origin : 'http://localhost:8000';
+
+export const API_URL = import.meta.env.VITE_API_URL || DEFAULT_API_URL;
+export const WS_URL = import.meta.env.VITE_WS_URL || API_URL.replace(/^http/, 'ws');
 
 const api = axios.create({
   baseURL: API_URL,

@@ -2,10 +2,12 @@ import asyncio
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Deque, Dict, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -966,3 +968,19 @@ async def websocket_endpoint(
         pass
     finally:
         manager.unsubscribe(sub)
+
+
+# --- Built frontend (present in the container image; absent in local dev) ---
+
+FRONTEND_DIST = (Path(__file__).resolve().parent.parent / "frontend" / "dist").resolve()
+
+if FRONTEND_DIST.is_dir():
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+        file = (FRONTEND_DIST / path).resolve()
+        if file.is_file() and file.is_relative_to(FRONTEND_DIST):
+            return FileResponse(file)
+        return FileResponse(FRONTEND_DIST / "index.html")
