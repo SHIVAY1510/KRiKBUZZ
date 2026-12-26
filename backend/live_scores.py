@@ -912,6 +912,190 @@ async def get_real_match_info(match_id: str) -> Optional[dict]:
             return None
 
 
+async def _get_sportscore_scorecard(match_id: str, match_meta: dict) -> dict:
+    """Fetch and normalize full batting/bowling scorecard from SportScore /api/widget/match/."""
+    slug = str(match_meta.get("slug") or "").strip()
+    if not slug and match_id.startswith("ss-"):
+        slug = match_id[3:]
+    if not slug:
+        return {
+            "id": match_id,
+            "name": match_meta.get("name") or "",
+            "status": match_meta.get("status") or "",
+            "scorecard": [],
+            "scorecard_status": "unavailable_from_provider",
+            "message": "SportScore match identifier is unavailable for this match.",
+            "source": "sportscore",
+            "is_cached": False,
+        }
+
+    now_mono = time.monotonic()
+    cached = _scorecard_cache.get(match_id)
+    if cached:
+        ttl = _SCORECARD_COMPLETED_TTL if match_meta.get("category") == "recent" else 120.0
+        if (now_mono - cached[0]) < ttl:
+            _api_stats["cache_hits"] += 1
+            return cached[1]
+
+    lock = _get_endpoint_lock(f"scorecard:{match_id}")
+    async with lock:
+        cached = _scorecard_cache.get(match_id)
+        if cached:
+            ttl = _SCORECARD_COMPLETED_TTL if match_meta.get("category") == "recent" else 120.0
+            if (time.monotonic() - cached[0]) < ttl:
+                _api_stats["dedup_hits"] += 1
+                return cached[1]
+
+        headers = {"Accept": "application/json"}
+        api_key = settings.sportscore_api_key
+        if api_key and not api_key.startswith("your_"):
+            headers["X-API-Key"] = api_key
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    _SPORTSCORE_MATCH_URL,
+                    params={"sport": "cricket", "slug": slug},
+                    headers=headers,
+                )
+                if resp.status_code == 429:
+                    secs = _parse_retry_after(resp.headers.get("Retry-After"), _DEFAULT_COOLDOWN_SECONDS)
+                    _set_persisted_cooldown(secs)
+                    return {
+                        "id": match_id,
+                        "name": match_meta.get("name") or "",
+                        "status": match_meta.get("status") or "",
+                        "scorecard": [],
+                        "scorecard_status": "rate_limited",
+                        "cooldown_remaining_seconds": int(secs),
+                        "message": "SportScore rate limit reached temporarily. Please retry shortly.",
+                        "source": "sportscore",
+                        "is_cached": False,
+                    }
+                resp.raise_for_status()
+                raw_match = (resp.json() or {}).get("match") or {}
+        except Exception as exc:
+            logger.warning("sportscore match detail failed for %s: %s", match_id, exc)
+            db_cached = _load_db_payload(match_id)
+            if db_cached and db_cached.get("scorecard"):
+                out = _enrich_cached_scorecard(db_cached)
+                out["is_cached"] = True
+                out["is_stale"] = True
+                return out
+            return {
+                "id": match_id,
+                "name": match_meta.get("name") or "",
+                "status": match_meta.get("status") or "",
+                "scorecard": [],
+                "scorecard_status": "error",
+                "message": "Unable to reach SportScore for the scorecard right now. Please retry.",
+                "source": "sportscore",
+                "is_cached": False,
+            }
+
+        sc_obj = raw_match.get("scorecard") if isinstance(raw_match.get("scorecard"), dict) else {}
+        raw_innings = sc_obj.get("innings") if isinstance(sc_obj.get("innings"), list) else []
+        home_team = str(raw_match.get("home") or (match_meta.get("teams") or ["Team 1"])[0])
+        away_team = str(raw_match.get("away") or (match_meta.get("teams") or ["Team 1", "Team 2"])[-1])
+        innings_list = []
+
+        for idx, inn in enumerate(raw_innings):
+            if not isinstance(inn, dict):
+                continue
+            inn_num = _to_int(inn.get("inning"), idx + 1)
+            team_guess = home_team if inn_num % 2 == 1 else away_team
+            batting_rows = []
+            for bt in inn.get("batting") or []:
+                if not isinstance(bt, dict):
+                    continue
+                dismissal = str(bt.get("dismissal") or ("not out" if bt.get("out") is False else "out")).strip()
+                runs = _to_int(bt.get("runs"))
+                balls = _to_int(bt.get("balls"))
+                sr = _to_float(bt.get("sr"))
+                if sr == 0.0 and balls > 0 and runs > 0:
+                    sr = round((runs / balls) * 100, 1)
+                batting_rows.append(
+                    {
+                        "name": str(bt.get("name") or "Unknown").strip(),
+                        "dismissal": dismissal,
+                        "is_not_out": (bt.get("out") is False) or ("not out" in dismissal.lower()),
+                        "bowler": "",
+                        "runs": runs,
+                        "balls": balls,
+                        "fours": _to_int(bt.get("fours")),
+                        "sixes": _to_int(bt.get("sixes")),
+                        "sr": round(sr, 2),
+                    }
+                )
+            bowling_rows = []
+            for bw in inn.get("bowling") or []:
+                if not isinstance(bw, dict):
+                    continue
+                bowling_rows.append(
+                    {
+                        "name": str(bw.get("name") or "Unknown").strip(),
+                        "overs": str(bw.get("overs") or "0"),
+                        "maidens": _to_int(bw.get("maidens")),
+                        "runs": _to_int(bw.get("runs")),
+                        "wickets": _to_int(bw.get("wickets")),
+                        "no_balls": _to_int(bw.get("no_balls") or bw.get("nb")),
+                        "wides": _to_int(bw.get("wides") or bw.get("wd")),
+                        "econ": round(_to_float(bw.get("econ")), 2),
+                    }
+                )
+            if not batting_rows and not bowling_rows:
+                continue
+            extras_total = _to_int(inn.get("extras"))
+            total_runs = _to_int(inn.get("batting_runs"), sum(b["runs"] for b in batting_rows) + extras_total)
+            total_balls = _to_int(inn.get("batting_balls"), sum(b["balls"] for b in batting_rows))
+            total_wickets = sum(1 for b in batting_rows if not b["is_not_out"])
+            overs_str = format_overs_safe(total_balls)
+            innings_list.append(
+                {
+                    "inning": f"{team_guess} Inning {((inn_num - 1) // 2) + 1}",
+                    "batting": batting_rows,
+                    "bowling": bowling_rows,
+                    "extras": {"b": 0, "lb": 0, "w": 0, "nb": 0, "p": 0, "total": extras_total},
+                    "totals": {
+                        "runs": total_runs,
+                        "wickets": total_wickets,
+                        "overs": overs_str,
+                        "run_rate": round((total_runs / total_balls) * 6, 2) if total_balls > 0 else 0.0,
+                    },
+                    "fall_of_wickets": [],
+                    "partnerships": [],
+                }
+            )
+
+        has_data = bool(innings_list)
+        now_utc = datetime.now(timezone.utc)
+        result = {
+            "id": match_id,
+            "name": match_meta.get("name") or f"{home_team} vs {away_team}",
+            "status": str(raw_match.get("result_text") or raw_match.get("status_text") or match_meta.get("status") or ""),
+            "venue": str(raw_match.get("country") or raw_match.get("competition") or ""),
+            "toss_winner": "",
+            "toss_choice": "",
+            "match_winner": str(raw_match.get("winner") or ""),
+            "scorecard": innings_list,
+            "scorecard_status": "available" if has_data else "unavailable_from_provider",
+            "message": "" if has_data else "Player-by-player batting and bowling figures are not published yet for this match.",
+            "source": "sportscore",
+            "is_cached": False,
+            "is_stale": False,
+            "fetched_at_epoch": time.time(),
+            "updated_at_ist": _format_ist(now_utc),
+        }
+        _scorecard_cache[match_id] = (time.monotonic(), result)
+        if has_data:
+            _save_db_payload(match_id, result)
+        return result
+
+
+def format_overs_safe(balls: int) -> str:
+    return f"{balls // 6}.{balls % 6}" if balls > 0 else ""
+
+
 async def get_real_match_scorecard(match_id: str) -> Optional[dict]:
     now_mono = time.monotonic()
     cached = _scorecard_cache.get(match_id)
@@ -983,17 +1167,7 @@ async def get_real_match_scorecard(match_id: str) -> Optional[dict]:
                     "is_cached": False,
                 }
             if m.get("id") == match_id and m.get("source") == "sportscore":
-                return {
-                    "id": match_id,
-                    "name": m.get("name") or "",
-                    "status": m.get("status") or "",
-                    "scorecard": [],
-                    "scorecard_status": "unavailable_from_provider",
-                    "message": "SportScore provides live match scores and innings summaries; player-by-player batting/bowling tables are not included for this match.",
-                    "source": "sportscore",
-                    "is_cached": False,
-                    "updated_at_ist": _format_ist(datetime.now(timezone.utc)),
-                }
+                return await _get_sportscore_scorecard(match_id, m)
 
     lock = _get_endpoint_lock(f"scorecard:{match_id}")
     async with lock:
