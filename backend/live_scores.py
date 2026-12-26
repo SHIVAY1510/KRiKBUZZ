@@ -16,6 +16,8 @@ from models import CachedScorecard
 logger = logging.getLogger("krikbuzz.real_matches")
 
 _RSS_URL = "https://static.cricinfo.com/rss/livescores.xml"
+_SPORTSCORE_MATCHES_URL = "https://sportscore.com/api/widget/matches/"
+_SPORTSCORE_MATCH_URL = "https://sportscore.com/api/widget/match/"
 _CRICAPI_CURRENT_URL = "https://api.cricapi.com/v1/currentMatches"
 _CRICAPI_ALL_URL = "https://api.cricapi.com/v1/matches"
 _CRICAPI_INFO_URL = "https://api.cricapi.com/v1/match_info"
@@ -369,6 +371,133 @@ async def _fetch_from_cricapi() -> dict:
     }
 
 
+def _normalize_sportscore_match(item: dict) -> dict:
+    home = str(item.get("home") or "Team 1").strip()
+    away = str(item.get("away") or "Team 2").strip()
+    competition = str(item.get("competition") or "").strip()
+    raw_status = str(item.get("status") or "").lower()
+    result_text = str(item.get("result_text") or item.get("status_text") or "").strip()
+    url_path = str(item.get("url") or "").strip()
+    slug = url_path.rstrip("/").split("/")[-1] if url_path else f"{item.get('home_slug') or home}-{item.get('away_slug') or away}"
+    match_id = str(item.get("id") or f"ss-{slug}")
+
+    if raw_status in ("live", "inprogress", "in_progress", "1st_innings", "2nd_innings"):
+        category = "live"
+    elif raw_status in ("finished", "ended", "ft", "closed", "cancelled", "abandoned"):
+        category = "recent"
+    else:
+        category = "upcoming"
+
+    score_objs = []
+    score_lines = []
+    last_overs = ""
+    target = None
+
+    for team_name, inn_key in ((home, "home_innings"), (away, "away_innings")):
+        for idx, inn in enumerate(item.get(inn_key) or []):
+            if not isinstance(inn, dict):
+                continue
+            r = _to_int(inn.get("runs"))
+            w = _to_int(inn.get("wickets"))
+            o_str = str(inn.get("overs") or "0")
+            last_overs = o_str
+            label = f"{team_name} Inning {idx + 1}"
+            score_objs.append({"inning": label, "r": r, "w": w, "o": o_str})
+            score_lines.append(f"{label}: {r}/{w} ({o_str} ov)")
+
+    if not score_lines:
+        hs = str(item.get("home_score_text") or item.get("home_score") or "").strip()
+        aws = str(item.get("away_score_text") or item.get("away_score") or "").strip()
+        if hs:
+            score_lines.append(f"{home}: {hs}")
+        if aws:
+            score_lines.append(f"{away}: {aws}")
+
+    if len(score_objs) >= 2:
+        target = score_objs[0]["r"] + 1
+
+    dt_gmt = _parse_gmt_datetime(item.get("time"))
+    match_type = "t20" if "t20" in competition.lower() else "odi" if "odi" in competition.lower() else "test" if "test" in competition.lower() else "t20"
+    title = f"{home} vs {away}" + (f", {competition}" if competition else "")
+
+    return {
+        "id": match_id,
+        "slug": slug,
+        "name": title,
+        "teams": [home, away],
+        "team_info": [
+            {"name": home, "short": item.get("home_slug", home)[:3].upper(), "img": item.get("home_logo") or ""},
+            {"name": away, "short": item.get("away_slug", away)[:3].upper(), "img": item.get("away_logo") or ""},
+        ],
+        "match_type": match_type,
+        "venue": str(item.get("country") or competition or ""),
+        "date": str(item.get("time") or "")[:10],
+        "date_time_gmt": dt_gmt.isoformat() if dt_gmt else None,
+        "date_time_ist": _format_ist(dt_gmt),
+        "status": result_text or raw_status.title() or "Scheduled",
+        "category": category,
+        "score": score_objs,
+        "score_lines": score_lines,
+        "overs": last_overs,
+        "target": target,
+        "source": "sportscore",
+        "url": f"https://sportscore.com{url_path}" if url_path.startswith("/") else url_path,
+    }
+
+
+async def _fetch_from_sportscore() -> dict:
+    api_key = settings.sportscore_api_key
+    now_utc = datetime.now(timezone.utc)
+    headers = {"Accept": "application/json"}
+    if api_key and not api_key.startswith("your_"):
+        headers["X-API-Key"] = api_key
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            _SPORTSCORE_MATCHES_URL,
+            params={"sport": "cricket", "limit": 50},
+            headers=headers,
+        )
+        if resp.status_code == 429:
+            secs = _parse_retry_after(resp.headers.get("Retry-After"), _DEFAULT_COOLDOWN_SECONDS)
+            _set_persisted_cooldown(secs)
+            raise RuntimeError("SportScore rate limit reached.")
+        resp.raise_for_status()
+        payload = resp.json()
+
+    raw_matches = payload.get("matches") or []
+    live: List[dict] = []
+    upcoming: List[dict] = []
+    recent: List[dict] = []
+
+    for item in raw_matches:
+        if not isinstance(item, dict):
+            continue
+        norm = _normalize_sportscore_match(item)
+        if norm["category"] == "live":
+            live.append(norm)
+        elif norm["category"] == "upcoming":
+            upcoming.append(norm)
+        else:
+            recent.append(norm)
+
+    upcoming.sort(key=lambda m: m.get("date_time_gmt") or "9999")
+    recent.sort(key=lambda m: m.get("date_time_gmt") or "", reverse=True)
+
+    return {
+        "source": "sportscore",
+        "fetched_at_epoch": time.time(),
+        "updated_at": now_utc.isoformat(),
+        "updated_at_ist": _format_ist(now_utc),
+        "live": live,
+        "upcoming": upcoming,
+        "recent": recent,
+        "matches": live + upcoming + recent,
+        "error": None,
+        "message": "" if raw_matches else "SportScore returned 0 cricket matches.",
+    }
+
+
 async def _fetch_from_espncricinfo_rss() -> dict:
     now_utc = datetime.now(timezone.utc)
     async with httpx.AsyncClient(timeout=8.0) as client:
@@ -522,13 +651,17 @@ async def get_real_matches(force_refresh: bool = False) -> dict:
                 "cooldown_remaining_seconds": remaining_sec,
             }
 
+        ss_configured = bool(settings.sportscore_api_key and not settings.sportscore_api_key.startswith("your_"))
         key_configured = bool(settings.cricapi_key and not settings.cricapi_key.startswith("your_"))
         try:
-            if key_configured:
+            if ss_configured:
+                data = await _fetch_from_sportscore()
+                _save_db_payload(_MATCH_LIST_DB_KEY, data)
+            elif key_configured:
                 data = await _fetch_from_cricapi()
                 _save_db_payload(_MATCH_LIST_DB_KEY, data)
             else:
-                logger.info("CRICAPI_KEY not configured; falling back to ESPNcricinfo RSS")
+                logger.info("No cricket API key configured; falling back to ESPNcricinfo RSS")
                 data = await _fetch_from_espncricinfo_rss()
         except Exception as exc:
             msg = str(exc)
@@ -830,7 +963,7 @@ async def get_real_match_scorecard(match_id: str) -> Optional[dict]:
             "Cricket data provider key is not configured on the backend.",
         )
 
-    # Short-circuit upcoming matches — CricketData.org charges 10 hits/call for match_scorecard
+    # Short-circuit upcoming matches & SportScore summary-only matches (avoids wasting CricketData.org hits)
     if _cache["data"] is None:
         persisted_list = _load_db_payload(_MATCH_LIST_DB_KEY)
         if persisted_list is not None:
@@ -846,8 +979,20 @@ async def get_real_match_scorecard(match_id: str) -> Optional[dict]:
                     "scorecard": [],
                     "scorecard_status": "not_started",
                     "message": f"This match has not started yet (scheduled for {when}). Batting and bowling figures will appear once play begins.",
-                    "source": "cricapi",
+                    "source": m.get("source") or "sportscore",
                     "is_cached": False,
+                }
+            if m.get("id") == match_id and m.get("source") == "sportscore":
+                return {
+                    "id": match_id,
+                    "name": m.get("name") or "",
+                    "status": m.get("status") or "",
+                    "scorecard": [],
+                    "scorecard_status": "unavailable_from_provider",
+                    "message": "SportScore provides live match scores and innings summaries; player-by-player batting/bowling tables are not included for this match.",
+                    "source": "sportscore",
+                    "is_cached": False,
+                    "updated_at_ist": _format_ist(datetime.now(timezone.utc)),
                 }
 
     lock = _get_endpoint_lock(f"scorecard:{match_id}")

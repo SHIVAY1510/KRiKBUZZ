@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     openrouter_api_key: str = ""
     cricapi_key: str = ""
+    sportscore_api_key: str = ""
 
     # Infrastructure & Services
     database_url: str = "sqlite:///./krikbuzz.db"

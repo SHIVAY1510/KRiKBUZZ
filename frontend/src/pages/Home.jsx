@@ -442,7 +442,21 @@ export default function Home() {
           <div>
             <h2 className="font-heading text-xl font-bold text-[#F8FAFC]">All Cricket Matches</h2>
             <p className="text-xs text-[#94A3B8] mt-0.5">
-              Provider: {meta.source === 'cricapi' ? 'CricketData.org' : meta.source || 'Loading...'}
+              Provider:{' '}
+              {meta.source === 'sportscore' ? (
+                <a
+                  href="https://sportscore.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#38BDF8] hover:underline"
+                >
+                  Powered by SportScore
+                </a>
+              ) : meta.source === 'cricapi' ? (
+                'CricketData.org'
+              ) : (
+                meta.source || 'Loading...'
+              )}
               {meta.updatedAt ? ` • Updated ${meta.updatedAt}` : ''}
             </p>
           </div>
