@@ -63,7 +63,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <div className="min-h-screen bg-[#050811] text-[#F8FAFC]">
           <Navbar user={user} onLogout={handleLogout} />
           <AnimatedRoutes user={user} setUser={setUser} />

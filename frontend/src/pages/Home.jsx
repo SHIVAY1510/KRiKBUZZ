@@ -31,7 +31,7 @@ function StadiumFallback() {
   return (
     <div className="relative h-full w-full overflow-hidden">
       <img
-        src="/stadium-hero.jpg"
+        src={`${import.meta.env.BASE_URL}stadium-hero.jpg`}
         alt=""
         aria-hidden="true"
         className="h-full w-full object-cover object-center opacity-55"

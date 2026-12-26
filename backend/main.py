@@ -143,7 +143,12 @@ async def add_security_headers(request, call_next):
     return response
 
 
-allowed_origins = list({settings.frontend_url, "http://localhost:5173", "http://127.0.0.1:5173"})
+allowed_origins = list({
+    settings.frontend_url,
+    "https://shivay1510.github.io",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+})
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
