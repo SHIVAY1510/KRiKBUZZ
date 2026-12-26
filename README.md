@@ -11,6 +11,9 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![WebSockets](https://img.shields.io/badge/WebSockets-Realtime-19D879?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
 [![Tests](https://img.shields.io/badge/pytest-24%2F24%20passing-19D879?style=for-the-badge)](./TEST_REPORT.md)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://frontend-production-cfeb7cca.up.railway.app/)
+
+**[Open Live App →](https://frontend-production-cfeb7cca.up.railway.app/)**
 
 Live scores, sub-second WebSocket ball-by-ball updates, missed-ball reconnect replay, multi-innings scorecards, interactive 3D stadium & AI orb, next-over predictions with a 3D podium leaderboard, moderated fan chat, and grounded AI Match Q&A.
 
@@ -278,6 +281,14 @@ npm run build
 | [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) | Secret isolation, auth & HTTP header checks |
 | [TEST_REPORT.md](./TEST_REPORT.md) | Automated pytest & build verification results |
 | [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) | Render / Railway + Vercel deployment checklist |
+
+---
+
+## Live Deployment
+
+- **Live Web App (Railway):** [https://frontend-production-cfeb7cca.up.railway.app/](https://frontend-production-cfeb7cca.up.railway.app/)
+- **Backend & Frontend:** Deployed separately from this monorepo (`backend/` + `frontend/`).
+- **Recent Production Fixes:** Accurate live match classification when scores exist, clean inning label formatting, `0`-hit short-circuit for upcoming match scorecards, deduplicated rate-limit notices, honest AI grounding badge (`Basic Match Data Only` vs `Grounded in Official Scorecard`), and mobile (`375px`) overflow fixes.
 
 ---
 
