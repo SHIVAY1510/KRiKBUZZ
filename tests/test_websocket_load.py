@@ -17,6 +17,8 @@ def test_50_ws_clients_and_reconnect_replay():
     os.environ["DATABASE_URL"] = "sqlite:///./test_ws_krikbuzz.db"
     os.environ["SIMULATOR_INTERVAL_SECONDS"] = "60"
     os.environ["ENABLE_DEMO_SIMULATOR"] = "true"
+    test_admin_email = os.environ["ADMIN_EMAIL"] = "test-admin@example.com"
+    test_admin_password = os.environ["ADMIN_PASSWORD"] = "test-only-dummy-pw-987654"
 
     db_path = os.path.join(BACKEND_DIR, "test_ws_krikbuzz.db")
     if os.path.exists(db_path):
@@ -46,7 +48,7 @@ def test_50_ws_clients_and_reconnect_replay():
         async with httpx.AsyncClient() as http:
             login_res = await http.post(
                 f"{base_http}/api/auth/login",
-                json={"email": "admin@krikbuzz.live", "password": "Admin@12345"},
+                json={"email": test_admin_email, "password": test_admin_password},
             )
             admin_token = login_res.json()["token"]
             headers = {"Authorization": f"Bearer {admin_token}"}

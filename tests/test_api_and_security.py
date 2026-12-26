@@ -12,6 +12,8 @@ sys.path.insert(0, BACKEND_DIR)
 os.environ["DATABASE_URL"] = "sqlite:///./test_krikbuzz.db"
 os.environ["SIMULATOR_INTERVAL_SECONDS"] = "60"
 os.environ["ENABLE_DEMO_SIMULATOR"] = "true"
+TEST_ADMIN_EMAIL = os.environ["ADMIN_EMAIL"] = "test-admin@example.com"
+TEST_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"] = "test-only-dummy-pw-987654"
 
 import main  # noqa: E402
 from simulator import calculate_run_rate, format_overs, score_prediction  # noqa: E402
@@ -77,7 +79,7 @@ def test_auth_signup_login_and_admin_rbac(client):
     )
 
     # Admin login works and can simulate
-    admin_res = client.post("/api/auth/login", json={"email": "admin@krikbuzz.live", "password": "Admin@12345"})
+    admin_res = client.post("/api/auth/login", json={"email": TEST_ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD})
     assert admin_res.status_code == 200
     admin_token = admin_res.json()["token"]
     sim = client.post("/api/matches/demo/simulate", headers={"Authorization": f"Bearer {admin_token}"})
@@ -87,7 +89,7 @@ def test_auth_signup_login_and_admin_rbac(client):
 
 def test_ball_sequence_and_since_replay(client):
     admin_token = client.post(
-        "/api/auth/login", json={"email": "admin@krikbuzz.live", "password": "Admin@12345"}
+        "/api/auth/login", json={"email": TEST_ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD}
     ).json()["token"]
     headers = {"Authorization": f"Bearer {admin_token}"}
 

@@ -10,6 +10,8 @@ sys.path.insert(0, BACKEND_DIR)
 os.environ["DATABASE_URL"] = "sqlite:///./test_invariants.db"
 os.environ["SIMULATOR_INTERVAL_SECONDS"] = "60"
 os.environ["ENABLE_DEMO_SIMULATOR"] = "true"
+TEST_ADMIN_EMAIL = os.environ["ADMIN_EMAIL"] = "test-admin@example.com"
+TEST_ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"] = "test-only-dummy-pw-987654"
 
 import main  # noqa: E402
 from simulator import ball_label, build_match_state, calculate_run_rate, format_overs  # noqa: E402
@@ -29,7 +31,7 @@ def client():
 
 def test_scoring_invariants_across_30_deliveries(client):
     admin_token = client.post(
-        "/api/auth/login", json={"email": "admin@krikbuzz.live", "password": "Admin@12345"}
+        "/api/auth/login", json={"email": TEST_ADMIN_EMAIL, "password": TEST_ADMIN_PASSWORD}
     ).json()["token"]
     headers = {"Authorization": f"Bearer {admin_token}"}
 
