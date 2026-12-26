@@ -343,7 +343,7 @@ export default function Home() {
                 </span>
               </h1>
               <p className="mt-3 max-w-lg text-sm sm:text-base text-slate-300 leading-relaxed">
-                Real live matches, upcoming schedules, full batting &amp; bowling scorecards, fan predictions, and grounded AI insights powered by CricketData.org.
+                Real live matches, upcoming schedules, full batting &amp; bowling scorecards, fan predictions, and grounded AI insights.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">

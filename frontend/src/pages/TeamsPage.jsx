@@ -17,7 +17,10 @@ export default function TeamsPage() {
   const teamsList = useMemo(() => {
     const map = new Map();
     for (const m of matches) {
-      for (const ti of m.team_info || []) {
+      const entries = (m.team_info && m.team_info.length > 0)
+        ? m.team_info
+        : (m.teams || []).map((name) => ({ name, short: String(name).slice(0, 3).toUpperCase(), img: '' }));
+      for (const ti of entries) {
         const name = (ti.name || '').trim();
         if (!name || /^tbc$/i.test(name)) continue;
         if (!map.has(name)) {
@@ -37,7 +40,7 @@ export default function TeamsPage() {
           Teams Directory
         </h1>
         <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
-          Participating teams with official emblems from CricketData.org.
+          Participating teams from active live, upcoming, and recent matches.
         </p>
       </div>
 

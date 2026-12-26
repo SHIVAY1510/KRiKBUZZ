@@ -220,7 +220,7 @@ export default function Match() {
               {match.category === 'live' ? 'REAL LIVE' : match.category === 'upcoming' ? 'UPCOMING' : 'COMPLETED'}
             </span>
             <span className="font-mono-num text-[11px] uppercase text-[#94A3B8]">
-              {match.match_type || 'Match'} &bull; CricketData.org
+              {match.match_type || 'Match'} &bull; {match.source === 'sportscore' ? 'SportScore' : 'CricketData.org'}
             </span>
           </div>
           {scorecard?.updated_at_ist && (
@@ -562,9 +562,9 @@ export default function Match() {
             {topBatters.length === 0 ? (
               <p className="text-xs text-[#94A3B8]">No batting statistics available yet.</p>
             ) : (
-              <div className="h-60">
+              <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={topBatters} margin={{ top: 8, right: 12, left: -20, bottom: 24 }}>
+                  <BarChart data={topBatters} margin={{ top: 8, right: 12, left: -16, bottom: 48 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
                     <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 10 }} angle={-18} textAnchor="end" interval={0} />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
@@ -581,9 +581,9 @@ export default function Match() {
             {topBowlers.length === 0 ? (
               <p className="text-xs text-[#94A3B8]">No bowling statistics available yet.</p>
             ) : (
-              <div className="h-60">
+              <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={topBowlers} margin={{ top: 8, right: 12, left: -20, bottom: 24 }}>
+                  <BarChart data={topBowlers} margin={{ top: 8, right: 12, left: -16, bottom: 48 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
                     <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 10 }} angle={-18} textAnchor="end" interval={0} />
                     <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} allowDecimals={false} />
@@ -621,7 +621,7 @@ export default function Match() {
             <div className="rounded-xl bg-[#050811]/75 border border-white/10 p-3">
               <dt className="text-[#94A3B8] mb-0.5">Format &amp; Provider</dt>
               <dd className="font-semibold text-[#F8FAFC] uppercase">
-                {match.match_type || 'Match'} &bull; CricketData.org
+                {match.match_type || 'Match'} &bull; {match.source === 'sportscore' ? 'SportScore' : 'CricketData.org'}
               </dd>
             </div>
           </dl>
