@@ -23,7 +23,7 @@ Live scores, sub-second WebSocket ball-by-ball updates, missed-ball reconnect re
 
 ## Highlights
 
-- **Real Cricket Data (CricketData.org)** — Live, Upcoming, and Recent matches with smart search, format filters (`T20` / `ODI` / `Test`), IST (`Asia/Kolkata`) timestamps, and multi-innings scorecards (`R, B, 4s, 6s, SR` and `O, M, R, W, Wd, NB, Econ`).
+- **Real Cricket Data (SportScore + CricketData.org fallback)** — Live, Upcoming, and Recent matches powered by **[SportScore](https://sportscore.com)** (~10,000 hits/day) with CricketData.org fallback, smart search, format filters (`T20` / `ODI` / `Test`), IST (`Asia/Kolkata`) timestamps, and multi-innings scorecards (`R, B, 4s, 6s, SR` and `O, M, R, W, Wd, NB, Econ`).
 - **Centralized API Manager** — Single-flight per-match request deduplication, persistent SQLite caching (24h completed scorecards, 15m live/lists), `Retry-After` handling, restart-persistent cooldown circuit breaker, and 0-hit short-circuit for upcoming matches.
 - **Always-Live `demo` Match Simulator** — Independent real-time match (`id: demo`) bowling every ~3 seconds with authoritative single-source-of-truth scoring (`build_match_state`), extras (wides, no-balls, byes, leg-byes), wickets, innings transitions, and 3-highlight AI innings summaries.
 - **Resilient Real-Time WebSockets** — Sub-second fan-out with monotonically increasing `seq` numbers, **subscribe-before-replay** reconnect catch-up, and `seq` deduplication so fans never miss or duplicate a delivery.
@@ -46,7 +46,7 @@ flowchart LR
     SIM["Demo Ball Simulator<br/>Every ~3s (Independent)"]
     MGR["Centralized Cricket API Manager<br/>Dedup + Cooldown + Retry-After"]
     DB[("SQLite (WAL Mode)<br/>Users, Balls, Predictions,<br/>Chat, CachedScorecards")]
-    CRIC["CricketData.org API<br/>(Backend-Only CRICAPI_KEY)"]
+    CRIC["SportScore API (Primary)<br/>+ CricketData.org Fallback"]
     AI["Groq LLM (Optional)<br/>+ Deterministic Fallback"]
 
     U <-->|"REST (HTTPS / JSON)"| API
@@ -210,7 +210,8 @@ Copy-Item frontend\.env.example frontend\.env.local
 # backend/.env
 APP_ENV=development
 SECRET_KEY=<64-char-random-hex>
-CRICAPI_KEY=<your_cricketdata_org_key>
+SPORTSCORE_API_KEY=<your_sportscore_api_key>
+CRICAPI_KEY=<optional_cricketdata_org_fallback_key>
 GROQ_API_KEY=<optional_groq_key>
 ADMIN_EMAIL=<admin_email>
 ADMIN_PASSWORD=<strong_password>
@@ -294,5 +295,6 @@ npm run build
 
 ## Known Provider Limitations
 
-- CricketData.org's free tier enforces **100 hits/day** (and `match_scorecard` consumes **10 hits per call**). Krikbuzz Live mitigates this with persistent SQLite caching, per-match request deduplication, cooldown persistence, and an upcoming-match short-circuit.
-- Live ball-by-ball commentary is not provided by CricketData.org on free plans; the real Match Centre states this honestly instead of fabricating commentary.
+- **SportScore API** (~10,000 requests/day) supplies real live scores, innings totals, results, and schedules, but does not include player-by-player batting/bowling tables where `lineups` is unavailable. Attribution is displayed in the UI (`Powered by SportScore`).
+- **CricketData.org** (optional fallback) enforces **100 hits/day** on its free tier (`match_scorecard` consumes **10 hits per call**). Krikbuzz Live mitigates this with persistent SQLite caching, per-match request deduplication, cooldown persistence, and short-circuits for upcoming and SportScore summary-only matches.
+- Live ball-by-ball commentary is not provided by free-tier external cricket APIs; the real Match Centre states this honestly instead of fabricating commentary.
